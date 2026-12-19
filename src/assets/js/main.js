@@ -230,6 +230,9 @@
     const yearSelect = document.getElementById("filter-year");
     const queryInput = document.getElementById("filter-query");
     const countEl = document.getElementById("sermons-count");
+    const resetBtn = document.getElementById("sermons-reset");
+    const emptyEl = document.getElementById("sermons-empty");
+    const resetEmptyBtn = document.querySelector("[data-reset-sermons]");
 
     const applyFilters = () => {
       const series = seriesSelect?.value || "all";
@@ -247,14 +250,26 @@
         if (showCard) visible++;
       });
 
+      const isFiltered = series !== "all" || year !== "all" || Boolean(q);
+      if (resetBtn) resetBtn.hidden = !isFiltered;
+      if (emptyEl) emptyEl.hidden = visible > 0;
       if (countEl) {
         countEl.textContent = `Showing ${visible} of ${cards.length} sermon${cards.length === 1 ? "" : "s"}`;
       }
     };
 
+    const resetFilters = () => {
+      if (seriesSelect) seriesSelect.value = "all";
+      if (yearSelect) yearSelect.value = "all";
+      if (queryInput) queryInput.value = "";
+      applyFilters();
+    };
+
     seriesSelect?.addEventListener("change", applyFilters);
     yearSelect?.addEventListener("change", applyFilters);
     queryInput?.addEventListener("input", applyFilters);
+    resetBtn?.addEventListener("click", resetFilters);
+    resetEmptyBtn?.addEventListener("click", resetFilters);
     applyFilters();
   }
 
@@ -280,5 +295,26 @@
       );
       sections.forEach(({ target }) => observer.observe(target));
     }
+  }
+
+  /* 7. Give FAQs Expand / Collapse All */
+  const faqToggleBtn = document.querySelector("[data-faq-toggle-all]");
+  const faqList = document.querySelector("[data-faq-list]");
+  if (faqToggleBtn && faqList) {
+    const items = Array.from(faqList.querySelectorAll("details"));
+    const syncLabel = () => {
+      const allOpen = items.every((d) => d.open);
+      faqToggleBtn.textContent = allOpen ? "Collapse all" : "Expand all";
+      faqToggleBtn.setAttribute("aria-expanded", allOpen ? "true" : "false");
+    };
+    faqToggleBtn.addEventListener("click", () => {
+      const openAll = !items.every((d) => d.open);
+      items.forEach((d) => {
+        d.open = openAll;
+      });
+      syncLabel();
+    });
+    items.forEach((d) => d.addEventListener("toggle", syncLabel));
+    syncLabel();
   }
 })();

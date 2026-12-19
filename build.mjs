@@ -227,7 +227,7 @@ function renderFooter() {
   </footer>`;
 }
 
-function renderLayout({ title, description, currentPath, isHome = false, bannerTitle = "", bannerBg = "", subNav = null, mainHtml }) {
+function renderLayout({ title, description, currentPath, isHome = false, bannerTitle = "", bannerBg = "", bannerPos = "", subNav = null, mainHtml }) {
   const fullTitle = title ? `${title} — ${site.fullTitle}` : site.fullTitle;
   const desc = description || site.mission;
   const canonical = `${site.url}${currentPath === "/" ? "/" : currentPath}`;
@@ -266,9 +266,12 @@ function renderLayout({ title, description, currentPath, isHome = false, bannerT
       </div>
     </header>`;
   } else {
-    const styleAttr = bannerBg ? ` style="background-image: url('${bannerBg}')"` : "";
+    const styles = [];
+    if (bannerBg) styles.push(`background-image: url('${bannerBg}')`);
+    if (bannerPos) styles.push(`background-position: ${bannerPos}`);
+    const styleAttr = styles.length ? ` style="${styles.join("; ")}"` : "";
     headerInner = `
-    <header class="site-header site-header--subpage"${styleAttr}>
+    <header class="site-header site-header--subpage${bannerBg ? " has-photo" : ""}"${styleAttr}>
       ${renderHeaderBar(currentPath)}
       <div class="subpage-banner">
         <h1>${esc(bannerTitle || title)}</h1>
@@ -468,16 +471,16 @@ const GIVE_SUBNAV = [
 
 // 3. Static Content Pages
 const CONTENT_PAGES = [
-  { url: "/about/", title: "About", file: "about.html", subNav: ABOUT_SUBNAV, narrow: false },
-  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: false },
-  { url: "/our-beliefs/", title: "Our Beliefs", file: "our-beliefs.html", subNav: ABOUT_SUBNAV, narrow: false, beliefsToc: true },
-  { url: "/community/", title: "Community", file: "community.html", subNav: null, narrow: true },
-  { url: "/connect/", title: "Connect", file: "connect.html", subNav: null, narrow: true },
-  { url: "/give/", title: "Give", file: "give.html", subNav: GIVE_SUBNAV, narrow: true },
-  { url: "/give-faqs/", title: "Give - FAQs", file: "give-faqs.html", subNav: GIVE_SUBNAV, narrow: true },
-  { url: "/ministries/", title: "Ministries", file: "ministries.html", subNav: null, narrow: true, bannerBg: "/assets/img/default-header.jpg" },
-  { url: "/prayer/", title: "Prayer Meetings", file: "prayer.html", subNav: null, narrow: true },
-  { url: "/plan-your-visit/", title: "Plan Your Visit", file: "plan-your-visit.html", subNav: null, narrow: false },
+  { url: "/about/", title: "About", file: "about.html", subNav: ABOUT_SUBNAV, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
+  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: false, bannerBg: "/assets/img/hero-1.jpg", bannerPos: "center 28%" },
+  { url: "/our-beliefs/", title: "Our Beliefs", file: "our-beliefs.html", subNav: ABOUT_SUBNAV, narrow: false, beliefsToc: true, bannerBg: "/assets/img/hero-2.jpg", bannerPos: "center 35%" },
+  { url: "/community/", title: "Community", file: "community.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-1.jpg", bannerPos: "center 28%" },
+  { url: "/connect/", title: "Connect", file: "connect.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
+  { url: "/give/", title: "Give", file: "give.html", subNav: GIVE_SUBNAV, narrow: true, bannerBg: "/assets/img/default-header.jpg" },
+  { url: "/give-faqs/", title: "Give - FAQs", file: "give-faqs.html", subNav: GIVE_SUBNAV, narrow: true, bannerBg: "/assets/img/default-header.jpg" },
+  { url: "/ministries/", title: "Ministries", file: "ministries.html", subNav: null, narrow: false, bannerBg: "/assets/img/default-header.jpg" },
+  { url: "/prayer/", title: "Prayer Meetings", file: "prayer.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-1.jpg", bannerPos: "center 28%" },
+  { url: "/plan-your-visit/", title: "Plan Your Visit", file: "plan-your-visit.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
 ];
 
 for (const pg of CONTENT_PAGES) {
@@ -523,6 +526,7 @@ for (const pg of CONTENT_PAGES) {
       currentPath: pg.url,
       subNav: pg.subNav,
       bannerBg: pg.bannerBg || "",
+      bannerPos: pg.bannerPos || "",
       mainHtml,
     }),
   });
@@ -582,6 +586,8 @@ registerPage({
     title: "Our Leaders",
     currentPath: "/our-leaders/",
     subNav: ABOUT_SUBNAV,
+    bannerBg: "/assets/img/hero-2.jpg",
+    bannerPos: "center 35%",
     mainHtml: leadersMain,
   }),
 });
@@ -600,7 +606,10 @@ for (const ev of site.events) {
           <div class="prose">
             <p><strong>Location:</strong> ${esc(ev.location)}</p>
             <p>${esc(ev.description)}</p>
-            <p><a class="btn-outline" href="/community/">Explore Community</a></p>
+            <p class="event-detail__actions">
+              <a class="btn-solid" href="/about/">Get Directions</a>
+              <a class="btn-outline" href="/community/">Explore Community</a>
+            </p>
           </div>
         </div>
       </div>
@@ -610,6 +619,8 @@ for (const ev of site.events) {
     title: ev.title,
     description: `${ev.title} — ${ev.recurrence}, ${ev.time} at ${ev.location}.`,
     currentPath: ev.href,
+    bannerBg: "/assets/img/hero-1.jpg",
+    bannerPos: "center 28%",
     mainHtml: evMain,
   });
 
@@ -637,22 +648,15 @@ for (const ev of site.events) {
 const allSeries = [...new Set(sermons.map((s) => s.series))];
 const allYears = [...new Set(sermons.map((s) => s.year))].sort((a, b) => b.localeCompare(a));
 
-function renderSermonCards(list) {
+function renderSermonRows(list) {
   return list
     .map(
       (s) => `
-    <a class="sermon-card" href="${s.path}" data-sermon-card data-series="${esc(s.series)}" data-year="${esc(s.year)}" data-title="${esc(s.title)}" data-scripture="${esc(s.scripture)}">
-      <div class="sermon-card__art">
-        <img src="${s.artwork}" alt="${esc(s.series)}" loading="lazy" />
-      </div>
-      <div class="sermon-card__body">
-        <div class="sermon-card__date">${esc(s.dateDisplay)}</div>
-        <h3 class="sermon-card__title">${esc(s.title)}</h3>
-        <div class="sermon-card__meta">
-          ${s.scripture ? `<span>Scripture: ${esc(s.scripture)}</span>` : ""}
-          <span>Series: ${esc(s.series)}</span>
-        </div>
-      </div>
+    <a class="sermon-row" href="${s.path}" data-sermon-card data-series="${esc(s.series)}" data-year="${esc(s.year)}" data-title="${esc(s.title)}" data-scripture="${esc(s.scripture)}">
+      <span class="sermon-row__date">${esc(s.dateDisplay)}</span>
+      <span class="sermon-row__title">${esc(s.title)}</span>
+      <span class="sermon-row__scripture">${esc(s.scripture)}</span>
+      <span class="sermon-row__series">${esc(s.series)}</span>
     </a>`
     )
     .join("");
@@ -661,29 +665,60 @@ function renderSermonCards(list) {
 const sermonsMain = `
   <div class="page-main">
     <div class="container">
+      <section class="sermon-spotlight">
+        <p class="home-sermon__eyebrow">
+          <strong>Latest Sermon</strong>
+          <span>from ${esc(latestSermon.dateDisplay)}</span>
+        </p>
+        <div class="home-sermon__grid">
+          <div>
+            <a class="home-sermon__title" href="${latestSermon.path}">${esc(latestSermon.title)}</a>
+            <p class="home-sermon__meta">
+              Series: <a href="/sermons/series/${latestSermon.seriesSlug}/">${esc(latestSermon.series)}</a>
+              ${latestSermon.scripture ? ` &middot; Scripture: ${esc(latestSermon.scripture)}` : ""}
+            </p>
+            <div class="home-sermon__actions">
+              <a class="btn-solid" href="${latestSermon.path}">Listen to Sermon</a>
+              <a class="spotify-link" href="${site.spotifyShowUrl}" target="_blank" rel="noopener noreferrer">${ICONS.spotify}<span>Listen on Spotify</span></a>
+            </div>
+          </div>
+          <a class="home-sermon__art" href="${latestSermon.path}">
+            <img src="${latestSermon.artwork}" alt="${esc(latestSermon.series)} sermon series" />
+          </a>
+        </div>
+      </section>
+
       <div class="sermons-toolbar">
         <div class="sermons-filters">
-          <label for="filter-series">Series</label>
-          <select id="filter-series">
-            <option value="all">All Series</option>
-            ${allSeries.map((sr) => `<option value="${esc(sr)}">${esc(sr)}</option>`).join("")}
-          </select>
-          <label for="filter-year">Year</label>
-          <select id="filter-year">
-            <option value="all">All Years</option>
-            ${allYears.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join("")}
-          </select>
+          <div class="filter-field">
+            <label for="filter-series">Series</label>
+            <select id="filter-series">
+              <option value="all">All Series</option>
+              ${allSeries.map((sr) => `<option value="${esc(sr)}">${esc(sr)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-year">Year</label>
+            <select id="filter-year">
+              <option value="all">All Years</option>
+              ${allYears.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join("")}
+            </select>
+          </div>
           <label for="filter-query" class="sr-only">Filter sermons</label>
           <input id="filter-query" type="search" placeholder="Search title or scripture…" />
         </div>
-        <a class="spotify-link" href="${site.spotifyShowUrl}" target="_blank" rel="noopener noreferrer">
-          ${ICONS.spotify}
-          <span>Listen on Spotify</span>
-        </a>
+        <div class="sermons-meta-inline">
+          <p id="sermons-count" class="sermons-count">Showing ${sermons.length} of ${sermons.length} sermons</p>
+          <button type="button" id="sermons-reset" class="sermons-reset" hidden>Reset</button>
+        </div>
       </div>
-      <p id="sermons-count" class="sermons-count">Showing ${sermons.length} of ${sermons.length} sermons</p>
-      <div class="sermons-grid" data-sermon-grid>
-        ${renderSermonCards(sermons)}
+
+      <div class="sermon-archive" data-sermon-grid>
+        ${renderSermonRows(sermons)}
+      </div>
+      <div id="sermons-empty" class="sermons-empty" hidden>
+        <p>No sermons match your current filters.</p>
+        <button type="button" class="btn-outline" data-reset-sermons>Clear filters</button>
       </div>
     </div>
   </div>`;
@@ -697,6 +732,8 @@ registerPage({
     title: "Sermons",
     description: "Listen to sermons from Open Door Community Church in Los Angeles, CA.",
     currentPath: "/sermons/",
+    bannerBg: "/assets/img/hero-3.jpg",
+    bannerPos: "center 42%",
     mainHtml: sermonsMain,
   }),
 });
@@ -708,8 +745,14 @@ for (const sr of allSeries) {
     <div class="page-main">
       <div class="container">
         <a class="sermon-detail__back" href="/sermons/">&larr; All Sermons</a>
-        <p class="sermons-count">${srSermons.length} sermon${srSermons.length === 1 ? "" : "s"} in the ${esc(sr)} series</p>
-        <div class="sermons-grid">${renderSermonCards(srSermons)}</div>
+        <div class="series-intro">
+          <img class="series-intro__art" src="${srSermons[0].artwork}" alt="${esc(sr)} sermon series" />
+          <div>
+            <h2>${esc(sr)}</h2>
+            <p class="sermons-count">${srSermons.length} sermon${srSermons.length === 1 ? "" : "s"} in this series</p>
+          </div>
+        </div>
+        <div class="sermon-archive">${renderSermonRows(srSermons)}</div>
       </div>
     </div>`;
   registerPage({
@@ -721,14 +764,42 @@ for (const sr of allSeries) {
       title: `Series: ${sr}`,
       bannerTitle: `Series: ${sr}`,
       currentPath: `/sermons/series/${srSlug}/`,
+      bannerBg: "/assets/img/hero-5.jpg",
+      bannerPos: "center 22%",
       mainHtml: srMain,
     }),
   });
 }
 
 // 7. Individual Sermon Detail Pages
-for (const s of sermons) {
-  const related = sermons.filter((other) => other.series === s.series && other.slug !== s.slug).slice(0, 3);
+for (let i = 0; i < sermons.length; i++) {
+  const s = sermons[i];
+  const newerSermon = i > 0 ? sermons[i - 1] : null;
+  const olderSermon = i < sermons.length - 1 ? sermons[i + 1] : null;
+  const related = sermons.filter((other) => other.series === s.series && other.slug !== s.slug).slice(0, 4);
+
+  const pagerHtml =
+    olderSermon || newerSermon
+      ? `<nav class="sermon-pager" aria-label="Adjacent sermons">
+          ${
+            olderSermon
+              ? `<a class="sermon-pager__link" href="${olderSermon.path}">
+                  <span class="sermon-pager__dir">&larr; Previous Sermon</span>
+                  <span class="sermon-pager__title">${esc(olderSermon.title)}</span>
+                </a>`
+              : `<div></div>`
+          }
+          ${
+            newerSermon
+              ? `<a class="sermon-pager__link sermon-pager__link--next" href="${newerSermon.path}">
+                  <span class="sermon-pager__dir">Next Sermon &rarr;</span>
+                  <span class="sermon-pager__title">${esc(newerSermon.title)}</span>
+                </a>`
+              : `<div></div>`
+          }
+        </nav>`
+      : "";
+
   const sMain = `
     <div class="page-main">
       <div class="container">
@@ -759,11 +830,12 @@ for (const s of sermons) {
             ? `<p><a class="spotify-link" href="${s.spotifyUrl}" target="_blank" rel="noopener noreferrer">${ICONS.spotify}<span>Open Episode in Spotify</span></a></p>`
             : ""
         }
+        ${pagerHtml}
         ${
           related.length
             ? `<section class="sermon-related">
                 <h2>Other Sermons in This Series</h2>
-                <div class="sermons-grid">${renderSermonCards(related)}</div>
+                <div class="sermon-archive">${renderSermonRows(related)}</div>
               </section>`
             : ""
         }
@@ -780,6 +852,8 @@ for (const s of sermons) {
       bannerTitle: "Sermons",
       description: `${s.title} (${s.dateLong}) — ${s.scripture} — Series: ${s.series}.`,
       currentPath: s.path,
+      bannerBg: "/assets/img/hero-5.jpg",
+      bannerPos: "center 22%",
       mainHtml: sMain,
     }),
   });
@@ -796,6 +870,7 @@ registerPage({
     title: "Page Not Found",
     bannerTitle: "Page Not Found",
     currentPath: "/404.html",
+    bannerBg: "/assets/img/default-header.jpg",
     mainHtml: `
       <div class="page-main">
         <div class="container--narrow prose">
