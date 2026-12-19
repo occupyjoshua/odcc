@@ -1,0 +1,5 @@
+mirror/
+previews/
+tools/
+dist/
+.DS_Store

@@ -1,0 +1,11 @@
+{
+  "name": "odcc-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static website rebuild of Open Door Community Church (odcc.la)",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "python3 -m http.server 8080 --directory dist"
+  }
+}
