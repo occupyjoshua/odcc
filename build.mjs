@@ -189,7 +189,11 @@ function renderSearchModal() {
 
 function renderFooter() {
   const year = new Date().getFullYear();
-  const links = site.footerLinks
+  const links = [
+    ...site.footerLinks,
+    { label: "Community", href: "/community/" },
+    { label: "Give", href: "/give/" },
+  ]
     .map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`)
     .join("");
 
@@ -197,6 +201,10 @@ function renderFooter() {
   <footer class="site-footer">
     <div class="footer-grid">
       <div>
+        <a class="footer-brand" href="/">
+          <img src="/assets/img/odcc-logo-white.png" alt="" width="32" height="32" />
+          <span>${esc(site.name)}</span>
+        </a>
         <ul class="footer-links">${links}</ul>
         <p class="footer-mission">${esc(site.mission)}</p>
       </div>
@@ -208,10 +216,13 @@ function renderFooter() {
         </div>
         <div class="footer-contact">
           <p>Contact Us: <a href="mailto:${site.email}">${esc(site.email)}</a></p>
-          <p>${esc(site.address.street)}<br />${esc(site.address.cityStateZip)}</p>
-          <p class="footer-copyright">&copy; ${year} ${esc(site.name)}.</p>
+          <p><a href="${site.address.mapsLink}" target="_blank" rel="noopener noreferrer">${esc(site.address.street)}<br />${esc(site.address.cityStateZip)}</a></p>
         </div>
       </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; ${year} ${esc(site.name)}.</p>
+      <p>${esc(site.location)}</p>
     </div>
   </footer>`;
 }
@@ -248,10 +259,10 @@ function renderLayout({ title, description, currentPath, isHome = false, bannerT
         <p>${esc(site.mission)}</p>
         <a class="btn-hero" href="/about/">Plan Your Visit</a>
       </div>
-      <button type="button" class="carousel-arrow carousel-arrow--prev" data-carousel-prev aria-label="Previous photo">${ICONS.chevLeft}</button>
-      <button type="button" class="carousel-arrow carousel-arrow--next" data-carousel-next aria-label="Next photo">${ICONS.chevRight}</button>
       <div class="carousel-controls">
+        <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Previous photo">${ICONS.chevLeft}</button>
         <div class="carousel-dots">${dots}</div>
+        <button type="button" class="carousel-arrow" data-carousel-next aria-label="Next photo">${ICONS.chevRight}</button>
       </div>
     </header>`;
   } else {
@@ -377,6 +388,7 @@ const eventsCardsHtml = site.events
           <strong data-next-weekday="${ev.weekday}">${esc(ev.recurrence)}</strong>
           <span>| ${esc(ev.time)}</span>
         </div>
+        <p class="event-card__location">${esc(ev.location)}</p>
       </div>
     </a>`
   )
@@ -389,17 +401,21 @@ const homeMain = `
     </div>
     <div class="home-welcome__body">
       <div class="home-welcome__strip">
-        <p class="home-welcome__time">Sundays at 11 AM</p>
+        <p class="home-welcome__time"><strong>Sundays at 11 AM</strong> &middot; 1218 S. Fairfax Ave</p>
         <a class="home-welcome__directions" href="/about/">Get Directions</a>
       </div>
       <h2>Our Church</h2>
       <p>LA Open Door is a community of believers comprised of students, working professionals, married couples, and families. Our church is the English Ministry of LA Open Door Church, a first-generation Korean church.</p>
+      <p class="home-welcome__more"><a href="/our-church/">Learn more about us</a></p>
     </div>
   </section>
 
   <section class="home-events">
     <div class="container">
-      <h2 class="section-heading">Upcoming Events</h2>
+      <div class="section-header">
+        <h2 class="section-heading">Upcoming Events</h2>
+        <a class="section-link" href="/community/">Explore Community</a>
+      </div>
       <div class="events-grid">${eventsCardsHtml}</div>
     </div>
   </section>

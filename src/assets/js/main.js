@@ -17,6 +17,8 @@
     const nextBtn = document.querySelector("[data-carousel-next]");
     let idx = 0;
     let timer = null;
+    let paused = false;
+    const header = carousel.closest("header");
 
     const show = (next) => {
       idx = (next + slides.length) % slides.length;
@@ -28,10 +30,19 @@
     };
 
     const resetAutoplay = () => {
-      if (prefersReducedMotion || slides.length < 2) return;
       clearInterval(timer);
+      if (prefersReducedMotion || slides.length < 2 || paused) return;
       timer = setInterval(() => show(idx + 1), 5000);
     };
+
+    header?.addEventListener("mouseenter", () => {
+      paused = true;
+      clearInterval(timer);
+    });
+    header?.addEventListener("mouseleave", () => {
+      paused = false;
+      resetAutoplay();
+    });
 
     prevBtn?.addEventListener("click", () => {
       show(idx - 1);
@@ -50,7 +61,6 @@
 
     // Touch swipe support on header
     let touchStartX = null;
-    const header = carousel.closest("header");
     header?.addEventListener("touchstart", (e) => {
       touchStartX = e.touches[0].clientX;
     }, { passive: true });
@@ -186,6 +196,9 @@
     if (e.key === "Escape") {
       if (searchModal?.classList.contains("is-open")) setSearch(false);
       if (drawer?.classList.contains("is-open")) setDrawer(false);
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      setSearch(!searchModal?.classList.contains("is-open"));
     } else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const tag = document.activeElement?.tagName;
       if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
