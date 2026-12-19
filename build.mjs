@@ -469,8 +469,8 @@ const GIVE_SUBNAV = [
 // 3. Static Content Pages
 const CONTENT_PAGES = [
   { url: "/about/", title: "About", file: "about.html", subNav: ABOUT_SUBNAV, narrow: false },
-  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: true },
-  { url: "/our-beliefs/", title: "Our Beliefs", file: "our-beliefs.html", subNav: ABOUT_SUBNAV, narrow: true, beliefsToc: true },
+  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: false },
+  { url: "/our-beliefs/", title: "Our Beliefs", file: "our-beliefs.html", subNav: ABOUT_SUBNAV, narrow: false, beliefsToc: true },
   { url: "/community/", title: "Community", file: "community.html", subNav: null, narrow: true },
   { url: "/connect/", title: "Connect", file: "connect.html", subNav: null, narrow: true },
   { url: "/give/", title: "Give", file: "give.html", subNav: GIVE_SUBNAV, narrow: true },
@@ -482,24 +482,36 @@ const CONTENT_PAGES = [
 
 for (const pg of CONTENT_PAGES) {
   const fragment = fs.readFileSync(path.join(SRC_DIR, "pages", pg.file), "utf8");
-  const toc = pg.beliefsToc
-    ? `<nav class="beliefs-toc" aria-label="Statement of faith sections">
-        <a href="#holy-scriptures">I. The Holy Scriptures</a>
-        <a href="#god">II. God</a>
-        <a href="#redemption">III. Redemption</a>
-        <a href="#the-church">IV. The Church</a>
-        <a href="#westminster">Westminster Confession</a>
-      </nav>`
-    : "";
-  const mainHtml = `
+  let mainHtml;
+
+  if (pg.beliefsToc) {
+    mainHtml = `
+    <div class="page-main">
+      <div class="container">
+        <div class="beliefs-layout">
+          <nav class="beliefs-toc" aria-label="Statement of faith sections" data-scrollspy>
+            <a href="#holy-scriptures">I. The Holy Scriptures</a>
+            <a href="#god">II. God</a>
+            <a href="#redemption">III. Redemption</a>
+            <a href="#the-church">IV. The Church</a>
+            <a href="#westminster">Westminster Confession</a>
+          </nav>
+          <article class="prose beliefs-content">
+            ${fragment}
+          </article>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    mainHtml = `
     <div class="page-main">
       <div class="${pg.narrow ? "container--narrow" : "container"}">
         <article class="prose">
-          ${toc}
           ${fragment}
         </article>
       </div>
     </div>`;
+  }
 
   registerPage({
     url: pg.url,
@@ -517,12 +529,28 @@ for (const pg of CONTENT_PAGES) {
 }
 
 // 4. Our Leaders Page (from site.json)
-const renderLeaderCards = (list) =>
+const renderPastorItems = (list) =>
   list
     .map(
       (p) => `
-    <div class="leader-card">
-      <img class="leader-card__photo" src="${p.image}" alt="${esc(p.name)}" width="156" height="156" loading="lazy" />
+    <div class="leader-featured">
+      <img class="leader-featured__photo" src="${p.image}" alt="${esc(p.name)}" width="220" height="220" loading="lazy" />
+      <div class="leader-card__info">
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.role)}</p>
+      </div>
+    </div>`
+    )
+    .join("");
+
+const renderElderItems = (list) =>
+  list
+    .map(
+      (p) => `
+    <div class="leader-portrait">
+      <div class="leader-portrait__frame">
+        <img src="${p.image}" alt="${esc(p.name)}" width="360" height="360" loading="lazy" />
+      </div>
       <div class="leader-card__info">
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.role)}</p>
@@ -536,11 +564,11 @@ const leadersMain = `
     <div class="container">
       <section class="leader-group">
         <h2 class="leader-group__title">Pastors</h2>
-        <div class="leader-list">${renderLeaderCards(site.leaders.pastors)}</div>
+        <div class="leader-featured-list">${renderPastorItems(site.leaders.pastors)}</div>
       </section>
       <section class="leader-group">
         <h2 class="leader-group__title">Elders</h2>
-        <div class="leader-list">${renderLeaderCards(site.leaders.elders)}</div>
+        <div class="leader-grid">${renderElderItems(site.leaders.elders)}</div>
       </section>
     </div>
   </div>`;

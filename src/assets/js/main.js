@@ -257,4 +257,28 @@
     queryInput?.addEventListener("input", applyFilters);
     applyFilters();
   }
+
+  /* 6. Beliefs Sticky TOC Scrollspy */
+  const toc = document.querySelector("[data-scrollspy]");
+  if (toc && "IntersectionObserver" in window) {
+    const links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+    const sections = links
+      .map((a) => ({ link: a, target: document.querySelector(a.getAttribute("href")) }))
+      .filter((s) => s.target);
+
+    if (sections.length) {
+      const setCurrent = (id) => {
+        sections.forEach(({ link, target }) => link.classList.toggle("is-current", target.id === id));
+      };
+      setCurrent(sections[0].target.id);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) setCurrent(visible[0].target.id);
+        },
+        { rootMargin: "-12% 0px -72% 0px", threshold: 0 }
+      );
+      sections.forEach(({ target }) => observer.observe(target));
+    }
+  }
 })();
