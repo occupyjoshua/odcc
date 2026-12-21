@@ -8,6 +8,16 @@
 (() => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* 0. Sticky Top Navigation */
+  const stickyNav = document.querySelector("[data-sticky-nav]");
+  if (stickyNav) {
+    const updateStickyNav = () => {
+      stickyNav.classList.toggle("is-scrolled", window.scrollY > 50);
+    };
+    window.addEventListener("scroll", updateStickyNav, { passive: true });
+    updateStickyNav();
+  }
+
   /* 1. Hero Carousel */
   const carousel = document.querySelector("[data-carousel]");
   if (carousel) {

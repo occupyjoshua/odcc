@@ -117,21 +117,23 @@ function renderHeaderBar(currentPath) {
     .join("");
 
   return `
-  <div class="header-bar">
-    <a class="brand-logo" href="/" aria-label="${esc(site.name)} — Home">
-      <img src="/assets/img/odcc-logo-white.png" alt="" width="44" height="44" />
-      <span class="brand-logo__text">LA Open Door</span>
-    </a>
-    <div class="header-controls">
-      <nav class="primary-nav" aria-label="Main navigation">
-        <ul>${navHtml}</ul>
-      </nav>
-      <button type="button" class="icon-btn" data-search-open aria-label="Search site">
-        ${ICONS.search}
-      </button>
-      <button type="button" class="icon-btn menu-toggle" data-drawer-open aria-label="Open menu" aria-controls="nav-drawer" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+  <div class="site-nav-bar" data-sticky-nav>
+    <div class="header-bar">
+      <a class="brand-logo" href="/" aria-label="${esc(site.name)} — Home">
+        <img src="/assets/img/odcc-logo-white.png" alt="" width="44" height="44" />
+        <span class="brand-logo__text">LA Open Door</span>
+      </a>
+      <div class="header-controls">
+        <nav class="primary-nav" aria-label="Main navigation">
+          <ul>${navHtml}</ul>
+        </nav>
+        <button type="button" class="icon-btn" data-search-open aria-label="Search site">
+          ${ICONS.search}
+        </button>
+        <button type="button" class="icon-btn menu-toggle" data-drawer-open aria-label="Open menu" aria-controls="nav-drawer" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </div>`;
 }
@@ -253,11 +255,10 @@ function renderLayout({ title, description, currentPath, isHome = false, bannerT
         ${slides}
       </div>
       <div class="hero-overlay" aria-hidden="true"></div>
-      ${renderHeaderBar(currentPath)}
       <div class="hero-content">
         <h1>${esc(site.tagline)}</h1>
         <p>${esc(site.mission)}</p>
-        <a class="btn-hero" href="/about/">Plan Your Visit</a>
+        <a class="btn-hero" href="/about/">Visit Us</a>
       </div>
       <div class="carousel-controls">
         <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Previous photo">${ICONS.chevLeft}</button>
@@ -272,7 +273,6 @@ function renderLayout({ title, description, currentPath, isHome = false, bannerT
     const styleAttr = styles.length ? ` style="${styles.join("; ")}"` : "";
     headerInner = `
     <header class="site-header site-header--subpage${bannerBg ? " has-photo" : ""}"${styleAttr}>
-      ${renderHeaderBar(currentPath)}
       <div class="subpage-banner">
         <h1>${esc(bannerTitle || title)}</h1>
       </div>
@@ -310,6 +310,7 @@ function renderLayout({ title, description, currentPath, isHome = false, bannerT
 </head>
 <body data-base="${esc(BASE)}">
   <a class="skip-link" href="#main-content">Skip to content</a>
+  ${renderHeaderBar(currentPath)}
   ${renderDrawer(currentPath)}
   ${renderSearchModal()}
   ${headerInner}
