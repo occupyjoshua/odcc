@@ -473,9 +473,9 @@ const GIVE_SUBNAV = [
 // 3. Static Content Pages
 const CONTENT_PAGES = [
   { url: "/about/", title: "About", file: "about.html", subNav: ABOUT_SUBNAV, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
-  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: false, bannerBg: "/assets/img/hero-1.jpg", bannerPos: "center 28%" },
+  { url: "/our-church/", title: "Our Church", file: "our-church.html", subNav: ABOUT_SUBNAV, narrow: false, bannerBg: "/assets/img/hero-2.jpg", bannerPos: "center 62%" },
   { url: "/our-beliefs/", title: "Our Beliefs", file: "our-beliefs.html", subNav: ABOUT_SUBNAV, narrow: false, beliefsToc: true, bannerBg: "/assets/img/hero-2.jpg", bannerPos: "center 62%" },
-  { url: "/community/", title: "Community", file: "community.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-1.jpg", bannerPos: "center 28%" },
+  { url: "/community/", title: "Community", file: "community.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
   { url: "/connect/", title: "Connect", file: "connect.html", subNav: null, narrow: false, bannerBg: "/assets/img/hero-4.jpg", bannerPos: "center 24%" },
   { url: "/give/", title: "Give", file: "give.html", subNav: GIVE_SUBNAV, narrow: true, bannerBg: "/assets/img/default-header.jpg" },
   { url: "/give-faqs/", title: "Give - FAQs", file: "give-faqs.html", subNav: GIVE_SUBNAV, narrow: true, bannerBg: "/assets/img/default-header.jpg" },
@@ -587,8 +587,8 @@ registerPage({
     title: "Our Leaders",
     currentPath: "/our-leaders/",
     subNav: ABOUT_SUBNAV,
-    bannerBg: "/assets/img/hero-2.jpg",
-    bannerPos: "center 62%",
+    bannerBg: "/assets/img/hero-1.jpg",
+    bannerPos: "center 28%",
     mainHtml: leadersMain,
   }),
 });
